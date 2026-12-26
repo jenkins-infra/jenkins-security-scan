@@ -32,6 +32,10 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ inputs.java-version || '21' }}
           cache: ${{ inputs.java-cache }}
+          # Maven Central rate limits GitHub-hosted runners, so download from Google's mirror of it instead.
+          # The mirror ID is deliberately 'central' so that artifacts in existing dependency caches remain valid.
+          mvn-mirrors: |
+            central:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.5
