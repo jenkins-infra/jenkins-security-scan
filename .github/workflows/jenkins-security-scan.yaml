@@ -27,11 +27,24 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Java
+        id: setup-java
         uses: actions/setup-java@v6.3.0
         with:
           distribution: 'temurin'
           java-version: ${{ inputs.java-version || '21' }}
           cache: ${{ inputs.java-cache }}
+
+      # setup-java only restores exact matches, so a pull request changing any pom.xml would download everything again.
+      # Start those from the most recent cache instead, which is usually the one from the base branch.
+      # This is limited to pull requests so that caches on the default branch don't accumulate outdated dependencies.
+      - name: Restore Maven cache from base branch
+        if: github.event_name == 'pull_request' && inputs.java-cache == 'maven' && steps.setup-java.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          # Must be identical to the path used by setup-java, '~' would not match its caches
+          path: /home/runner/.m2/repository
+          key: ${{ steps.setup-java.outputs.cache-primary-key }}
+          restore-keys: setup-java-${{ runner.os }}-x64-maven-
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.5
