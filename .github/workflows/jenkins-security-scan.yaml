@@ -33,6 +33,10 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ inputs.java-version || '21' }}
           cache: ${{ inputs.java-cache }}
+          # Maven Central rate limits GitHub-hosted runners, so download from Google's mirror of it instead.
+          # The mirror ID is deliberately 'central' so that artifacts in existing dependency caches remain valid.
+          mvn-mirrors: |
+            central:https://maven-central.storage-download.googleapis.com/maven2/:central
 
       # setup-java only restores exact matches, so a pull request changing any pom.xml would download everything again.
       # Start those from the most recent cache instead, which is usually the one from the base branch.
