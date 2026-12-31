@@ -33,10 +33,16 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ inputs.java-version || '21' }}
           cache: ${{ inputs.java-cache }}
-          # Maven Central rate limits GitHub-hosted runners, so download from Google's mirror of it instead.
-          # The mirror ID is deliberately 'central' so that artifacts in existing dependency caches remain valid.
-          mvn-mirrors: |
-            central:https://maven-central.storage-download.googleapis.com/maven2/:central
+          # Maven Central rate limits GitHub-hosted runners, so try Google's mirror of it first.
+          # The mirror can lag behind by more than a day, so fall back to Maven Central for recent releases.
+          # repo.jenkins-ci.org is listed before Maven Central so that Jenkins artifacts are not requested there.
+          mvn-repositories: |
+            google-maven-central:https://maven-central.storage-download.googleapis.com/maven2/:false
+            repo.jenkins-ci.org:https://repo.jenkins-ci.org/public/:false
+          mvn-plugin-repositories: |
+            google-maven-central:https://maven-central.storage-download.googleapis.com/maven2/:false
+            repo.jenkins-ci.org:https://repo.jenkins-ci.org/public/:false
+          mvn-repositories-prioritize-central: false
 
       # setup-java only restores exact matches, so a pull request changing any pom.xml would download everything again.
       # Start those from the most recent cache instead, which is usually the one from the base branch.
